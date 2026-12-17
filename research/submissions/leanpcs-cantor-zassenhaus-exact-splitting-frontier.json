@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact Cantor-Zassenhaus and characteristic-2 trace splitting probabilities and exponentially tightened recursive fallback frontier for CompPoly (leanPCS)",
+  "claim": "Theorem CantorZassenhausFrontier.result is stated directly over pinned CompPoly@afb9b136 (CompPoly.Univariate.Roots.LasVegas.Probability.*) with zero local definitions in the theorem statement. It proves six results: (1) Exact d-point evaluation uniformity of uniformProbePMF: for any finite field F of size q, uniform enumeration, d <= coefficientCount, injective r : Fin d -> F, and v : Fin d -> F, Pr[forall i, eval (r i) h = v i] = q^(-d), generalizing CompPoly's d = 2 pair uniformity. (2) Exact characteristic-2 trace splitting and recursive frontier (GF(2^k)): for any EvenTraceUniformFieldModel, d = natDegree g >= 2, and coefficientCount >= d, fallbackAfterEvenTraceAttemptsProbability equals 2^(-(d-1)*a) for every attempts a and offset (subsuming single-trial failure 2^(-(d-1)) at a = 1, improving CompPoly's 2^(-a) by 2^((d-2)*a)); recursiveEvenTraceSplitProcessPMF fallback probability is at most 1 - (1 - 2^(-(d-1)*a))*(1 - 2^(-a))^(d-2), with exact closed forms 2^(-a) at d = 2 (fuel >= 1) and 1 - (1 - 2^(-2a))*(1 - 2^(-a)) at d = 3 (fuel >= 3). (3) Exact odd-field Cantor-Zassenhaus splitting and recursive frontier (F_q, q odd): for any OddUniformFieldModel and d = natDegree g >= 2, p_odd(q,d) = (1 + 2*((q-1)/2)^d)/q^d satisfies p_odd(q,d) < 2^(-(d-1)), fallbackAfterOddAttemptsProbability equals p_odd(q,d)^a for every a, offset, and coefficientCount >= d, and recursiveOddSplitProcessPMF fallback probability is at most 1 - (1 - p_odd(q,d)^a)*(1 - p_odd(q,2)^a)^(d-2). (4) Generic recursiveSplitProcessPMF survival-product bound without CompPoly's d - 2 <= a hypothesis: for every p : ENNReal, if valid degree >= 2 inputs satisfy IsSplitStep and firstSuccessPMF failure <= p, then recursiveSplitProcessPMF fallback probability on [g] is <= 1 - (1 - p)^(d-1). (5) Executable recursiveSplitWithTables survival-product bound without d - 2 <= a: under IsSplitStep validity and uniformProbeTablePMF failure <= p on valid degree >= 2 inputs, recursiveSplitWithTables fallback probability under uniformProbeTablesPMF is <= 1 - (1 - p)^(d-1). (6) Strict dominance over binomialFallbackTail and universal q = 2^k degree-3 cutoff separation: for d >= 1, d - 2 <= a, 1 - (1 - 2^(-a))^(d-1) <= (d-1)*2^(-a) <= binomialFallbackTail a d (both strict for d >= 3, a >= 2); for every k >= 1, binomialTailCutoffPredicate (2^k) 3 a <-> (a+1)*2^k <= 2^a (requiring a = 71 on BF64 and a = 136 on GF(2^128)), whereas exact degree-3 fallback f_3(a) = 1 - (1 - 2^(-2a))*(1 - 2^(-a)) satisfies 2^(-k) < f_3(k) and f_3(k+1) <= 2^(-k) (crossing at a = k + 1: 65 on BF64, 129 on GF(2^128)).",
+  "novelty": "Upstream CompPoly (EvenTrace.lean, OddTrial.lean, Recursive.lean, Repeated.lean, Uniform.lean) only proves d = 2 pair uniformity, a degree-independent >= 1/2 single-trial success lower bound, a 2^(-attempts) retry upper bound, and a recursive fallback upper bound binomialFallbackTail attempts d = 2^(-attempts) * sum_{j < d-1} C(attempts, j) requiring the artificial side condition d - 2 <= attempts (because Recursive.lean/Repeated.lean weaken each rank bound 2^(-attempts) by multiplying by C(attempts, j) >= 1). This theorem replaces every inequality with exact closed-form equalities for both binary-trace and odd Cantor-Zassenhaus retry loops (subsuming single-trial at attempts = 1), eliminates d - 2 <= attempts, proves the strictly tighter survival-product bound 1 - (1 - p)^(d-1) for both recursiveSplitProcessPMF and executable recursiveSplitWithTables, establishes top-degree sharpened recursive bounds and exact closed forms for recursiveEvenTraceSplitProcessPMF at d = 2 and d = 3, and proves the exact universal Theta(log k) cutoff separation over every binary extension field GF(2^k) (65 vs 71 on BF64, 129 vs 136 on GF(2^128)). Checked 2026-12-17 against all 668 merged verified-ethereum submissions and open PRs: zero prior submissions touch CompPoly.Univariate.Roots.LasVegas, evenTraceTrialPMF, oddSplitTrialPMF, recursiveSplitProcessPMF, or binomialFallbackTail.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Univariate/Roots/LasVegas/Probability/Uniform.lean",
+      "relationship": "Upstream uniform probe model proving pair evaluation uniformity (d = 2); generalized here to exact d-point evaluation uniformity for all d <= coefficientCount via Lagrange interpolation."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Univariate/Roots/LasVegas/Probability/EvenTrace.lean",
+      "relationship": "Upstream characteristic-2 trace splitting probability proving >= 1/2 single-trial success and <= 2^(-attempts) fallback; replaced here by exact equalities 1 - 2^(-(d-1)) and 2^(-(d-1)*attempts)."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Univariate/Roots/LasVegas/Probability/OddTrial.lean",
+      "relationship": "Upstream odd-field Cantor-Zassenhaus probability proving >= 1/2 single-trial success; replaced here by exact failure probability (1 + 2*((q-1)/2)^d) / q^d < 2^(-(d-1)) and exact retry powers."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Univariate/Roots/LasVegas/Probability/Recursive.lean",
+      "relationship": "Upstream multi-factor recursive fallback bound <= binomialFallbackTail attempts d requiring d - 2 <= attempts; strictly tightened here to 1 - (1 - p)^(d-1) <= (d-1)*p and top-degree sharpened bounds without d - 2 <= attempts."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Univariate/Roots/LasVegas/Probability/Repeated.lean",
+      "relationship": "Upstream executable table-driven splitter recursiveSplitWithTables bounded by binomialFallbackTail; tightened here to 1 - (1 - p)^(d-1) with exact single-factor retry equalities."
+    }
+  ],
+  "research_direction": "Exact Cantor-Zassenhaus and binary-trace univariate root-finding splitting laws and tightened recursive fallback frontier for CompPoly (leanPCS).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Univariate/Roots/LasVegas/Probability/Repeated.lean",
+        "title": "CompPoly Las Vegas Repeated & Recursive Splitting Probability",
+        "relationship": "Pinned upstream CompPoly@afb9b136 probability module defining evenTraceTrialPMF, oddSplitTrialPMF, recursiveSplitProcessPMF, recursiveSplitWithTables, and binomialFallbackTail.",
+        "priority_evidence": "Pinned Policy v7 CompPoly commit afb9b136; upstream proves only >= 1/2 per-trial bounds and the loose binomialFallbackTail bound under d - 2 <= attempts.",
+        "authors": [
+          "Valerii Huhnin"
+        ]
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Univariate/Roots/LasVegas/Probability/EvenTrace.lean",
+        "title": "CompPoly Characteristic-Two Trace Splitting Probability",
+        "relationship": "Pinned upstream CompPoly@afb9b136 module proving >= 1/2 pair separation over binary fields.",
+        "priority_evidence": "Pinned Policy v7 CompPoly commit afb9b136; exact d-root failure probability 2^(-(d-1)), exact retry powers, and exact d = 2, 3 recursive closed forms are proved here.",
+        "authors": [
+          "Valerii Huhnin"
+        ]
+      }
+    ],
+    "discovery_basis": "Checked all 668 merged verified-ethereum research submissions and open PRs on 2026-12-17: zero matches for CompPoly.Univariate.Roots.LasVegas, evenTraceTrialPMF, oddSplitTrialPMF, recursiveSplitProcessPMF, or binomialFallbackTail. Proved exact d-point Lagrange pushforward uniformity for uniformProbePMF, exact failure-iff characterizations for both cantorZassenhausEvenTraceAttemptWith and cantorZassenhausOddAttemptWith, exact single-trial and multi-attempt probability equalities, survival-product induction on stackSplitBudget eliminating d - 2 <= attempts, exact d = 2, 3 recursive closed forms, and concrete GF(2^64)/GF(2^128) cutoff separations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-cantor-zassenhaus-exact-splitting-frontier.json",
+    "reproduce": "Run pnp check research/submissions/leanpcs-cantor-zassenhaus-exact-splitting-frontier.json --lean. Locally verified with Lean 4.36.0 (--trust=0 -DwarningAsError=true), Policy v7 audit_driver (0 self-defs, 29,412 B statement, statement_hash 61c273e3641dc68d39c66457560cb5c333dc999603cd715a878cfe0543914ee5, bundle_hash e7cb4e7ceb90b9945671f16c9bfb1117b486175730893c3f61c6ccf7823ceaa1, axioms propext/Classical.choice/Quot.sound), IntakeProbe (29 CompPoly decls, fallen 0/6), and all 6 independent kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived and proved d-point evaluation uniformity of uniformProbePMF, exact failure-iff criteria and closed-form single-trial and retry probabilities for both characteristic-2 trace and odd-field Cantor-Zassenhaus splitters, the survival-product recursive fallback frontier eliminating d - 2 <= attempts, exact degree-2 and degree-3 recursive binary-trace closed forms, and strict dominance and cutoff separation over binomialFallbackTail; verified in Lean 4.36.0 across Policy v7 audit_driver, IntakeProbe, and all six independent proof checkers."
+  },
+  "limitations": "Covers CompPoly's idealized uniform-probe probability models (uniformProbePMF, fallbackAfterEvenTraceAttemptsProbability, fallbackAfterOddAttemptsProbability, recursiveSplitProcessPMF, recursiveEvenTraceSplitProcessPMF, recursiveOddSplitProcessPMF, and executable table-driven recursiveSplitWithTables at CompPoly@afb9b136) for squarefree root-product inputs dividing X^q - X with coefficientCount >= natDegree g. Does not analyze deterministic pseudorandom probe families (seededLinearProbeFamily, traceBasisProbeFamily) or degree >= 4 exact recursive closed forms (where split-partition sizes branch into multiple degree-partition trees)."
+}
