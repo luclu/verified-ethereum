@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact Guruswami-Sudan list-decoding frontier for leanPCS/WHIR Reed-Solomon: monomial counts, Johnson iff, list cap and threshold sharpness (formal)",
+  "claim": "Theorem GuruswamiSudanFrontier.result is stated directly over CompPoly's pinned Guruswami-Sudan Reed-Solomon list decoder (CompPoly@afb9b136: CompPoly.Bivariate.GuruswamiSudan.Executable, Interpolation.Dense.Correctness, Interpolation.LeeOSullivan.Correctness.Basis) with zero local definitions in the theorem statement. Over every field F ([Field F] [BEq F] [LawfulBEq F] [DecidableEq F]), it establishes five sharp results: (1) Exact constraint/monomial counts and unconditional completeness: for 2 <= params.messageDegree, (interpolationConstraints points m).size = n * (m*(m+1)/2), 2 * (interpolationMonomials params).size = (L+1) * (2*(D+1) - w*L) where w = yWeight params and L = interpolationYCap params = D/w, HasInterpolationDimensionSlack points params iff n*m*(m+1) < (L+1)*(2*(D+1) - w*L), and dimension slack unconditionally implies both existence of a ValidInterpolationWitness (discharging upstream's assumed hInterpExists premise) and membership p in gsFilteredCore for every backend pair (interpContext, rootContext), distinct x-coordinates, degreeLt p k, candidateMismatchCount <= radius, and D < m*(n - radius). (2) Exact Johnson-radius dimension-slack dichotomy: for 2 <= k <= n and 1 <= t <= n, n*(k-1) < t^2 iff there exist m >= 1 and D < m*t with HasInterpolationDimensionSlack points <k, m, D>; whenever n*(k-1) < t^2 and x-coordinates are distinct, an explicit parameter choice guarantees unconditional gsFilteredCore recovery of every degree-<k codeword within mismatch radius n - t. (3) Universal list-size upper bound: for 2 <= params.messageDegree, both (gsCore ...).toList.toFinset.card and (gsFilteredCore ...).toList.toFinset.card are at most interpolationYCap params. (4) Exact list-size attainment: for 2 <= k, L = D/(k-1), any L distinct values ys, and any points with y-coordinates in ys, an explicit ValidInterpolationWitness Q of multiplicity 1 and bound D attains (rootContext.rootsYDegreeLt Q k).toList.toFinset.card = interpolationYCap <k, 1, D> for every rootContext, recovering every constant polynomial C c (c in ys). (5) Exact matching-point threshold sharpness at D = m*t: for every n distinct nodes xs, 1 <= k <= t <= n, and m >= 1, explicit points, nonzero degree-<k polynomial q, and witness Q = ((Y - q(X)) * prod_{i=k-1}^{t-1} (X - xs[i]))^m satisfy DistinctXCoordinates points, matchingPointCount points 0 = t, candidateMismatchCount points 0 = n - t, ValidInterpolationWitness points <k, m, m*t> Q with exact weighted degree m*t, composeY Q 0 != 0 (omitting 0 at the exact boundary D = m*t), and composeY Q q = 0.",
+  "novelty": "Upstream CompPoly (CoreCorrectness.lean, FilterCorrectness.lean, Executable.lean, Dense/Correctness.lean) assumes existence of a ValidInterpolationWitness (hInterpExists) in gsCore_complete_of_enough_matches and gsFilteredCore_complete_of_enough_matches, never derives closed-form sizes for interpolationConstraints or interpolationMonomials, never proves the Johnson-radius equivalence n*(k-1) < t^2 <-> existence of (m, D < m*t) with HasInterpolationDimensionSlack, never bounds the output list cardinality of gsCore/gsFilteredCore by interpolationYCap, and never proves sharpness of the D < m*t matching-point threshold. Checked 2026-12-17 against all 668 merged verified-ethereum submissions and open PRs: zero matches for GuruswamiSudan, gsCore, gsFilteredCore, ValidInterpolationWitness, or HasInterpolationDimensionSlack. Directly complements the latest merged Reed-Solomon unique-decoding boundary result (PR #2304, leanpcs-gao-decode-radius-boundary-exact, which explicitly leaves list decoding beyond floor((n-k)/2) open) and abstract binary Johnson bounds (open PR #3083).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Bivariate/GuruswamiSudan/CoreCorrectness.lean",
+      "relationship": "Upstream soundness and completeness of gsCore assuming an explicit ValidInterpolationWitness hypothesis (hInterpExists) and D < m * matchingPointCount; contains no dimension-slack formula, Johnson equivalence, list-size bound, or D = m*t sharpness witness."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Bivariate/GuruswamiSudan/Interpolation/Dense/Correctness.lean",
+      "relationship": "Provides denseInterpolate_exists_of_dimension_slack and denseInterpolate_sound used here to discharge ValidInterpolationWitness existence from our closed-form HasInterpolationDimensionSlack characterization."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Bivariate/GuruswamiSudan/Interpolation/LeeOSullivan/Correctness/Basis.lean",
+      "relationship": "Provides hasMultiplicityAtLeast_linearYDivisor_pow_mul and hasMultiplicityAtLeast_ofYConstant_pow_mul_eval_zero used to certify multiplicity m of our exact boundary witness Q at D = m*t."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2304",
+      "relationship": "Merged leanpcs-gao-decode-radius-boundary-exact classifying CompPoly's Gao unique decoder at floor((n-k)/2)+1; explicitly notes in limitations that it does not treat list-decoding behaviour further out, which this theorem resolves for CompPoly's Guruswami-Sudan decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3083",
+      "relationship": "Open PR proving abstract binary Johnson list-decoding bound n(L-1)d <= 2Lr(n-r) for Hamming balls; does not treat CompPoly's Guruswami-Sudan algebraic interpolation/root-finding decoder, monomial-vs-constraint slack, or threshold sharpness."
+    }
+  ],
+  "research_direction": "Exact algebraic list-decoding frontier, Johnson-radius slack equivalence, and boundary sharpness for CompPoly's Guruswami-Sudan decoder (leanPCS/WHIR).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Bivariate/GuruswamiSudan/CoreCorrectness.lean",
+        "title": "CompPoly Guruswami-Sudan Core Correctness",
+        "relationship": "Pinned upstream CompPoly module providing gsCore_sound and gsCore_complete_of_enough_matches over CompPoly@afb9b136.",
+        "priority_evidence": "Pinned Policy v7 CompPoly commit afb9b136; upstream completeness takes hInterpExists as an assumption and lacks monomial/constraint counts, Johnson iff, list-size cap, and threshold sharpness.",
+        "authors": [
+          "Valerii Huhnin"
+        ]
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Bivariate/GuruswamiSudan/Interpolation/Dense/Correctness.lean",
+        "title": "CompPoly Dense Guruswami-Sudan Interpolation Correctness",
+        "relationship": "Pinned upstream CompPoly module providing denseInterpolate_exists_of_dimension_slack and denseInterpolate_sound.",
+        "priority_evidence": "Pinned Policy v7 CompPoly commit afb9b136; closed-form counting and the bidirectional Johnson inequality n*(k-1) < t^2 iff slack are proved here.",
+        "authors": [
+          "Valerii Huhnin"
+        ]
+      }
+    ],
+    "discovery_basis": "Checked all 668 merged verified-ethereum research submissions and open PRs on 2026-12-17: zero matches for GuruswamiSudan, gsCore, gsFilteredCore, or HasInterpolationDimensionSlack. Proved closed-form Hasse-constraint and weighted-degree monomial counts, an exact integer quadratic identity establishing the bidirectional Johnson-radius equivalence n*(k-1) < t^2 iff dimension slack for some m >= 1 and D < m*t, universal interpolationYCap list-size upper bound and sharpness attainment, and the explicit boundary witness Q = ((Y - q(X)) * prod (X - x_i))^m at D = m*t."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-guruswami-sudan-list-decoding-frontier.json",
+    "reproduce": "Run pnp check research/submissions/leanpcs-guruswami-sudan-list-decoding-frontier.json --lean. Locally verified with Lean 4.36.0 (--trust=0 -DwarningAsError=true), Policy v7 audit_driver (0 self-defs, 27,888 B statement, axioms propext/Classical.choice/Quot.sound), IntakeProbe (29 CompPoly decls, fallen 0/5), and all 6 independent kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the exact constraint/monomial counts, bidirectional Johnson-radius dimension-slack equivalence, universal interpolationYCap list-size bound and sharpness witness, and exact D = m*t boundary witness; formalized and verified the complete proof in Lean 4.36.0 across Policy v7 audit_driver, IntakeProbe, and all six independent proof checkers."
+  },
+  "limitations": "Covers CompPoly's pinned algebraic Guruswami-Sudan decoder (gsCore, gsFilteredCore, HasInterpolationDimensionSlack, ValidInterpolationWitness at CompPoly@afb9b136) over arbitrary fields; it does not analyze runtime complexity of concrete interpolation/root-finding backends (Dense, Lee-O'Sullivan, ApproximantBasis, Roth-Ruckenstein), does not treat multiplicity > 1 list-size sharpness below D/(k-1) when m does not divide interpolationYCap, and does not bind interactive WHIR query-phase soundness directly."
+}
