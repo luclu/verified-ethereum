@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Exact factorization, contract-defect separation, and KoalaBear certification for CompPoly deterministic root splitters (Shoup & SmoothSubgroup)",
+  "claim": "Theorem DeterministicSplittersFrontier.result is stated directly over pinned CompPoly@afb9b136 (Shoup.Correctness, SmoothSubgroup.Correctness, FieldRoots.KoalaBear) with zero local definitions in the theorem statement. For every finite field F and arbitrary MulContext, ModContext, and BatchEvalContext backends (M, D, E), it proves five results: (1) SmallPrimeTraceContext structural rigidity: 1 <= ctx.k, ctx.baseConstants.toList is Nodup and equals {(m : F) | m < ctx.p}, ctx.basis.toList is Nodup and excludes 0, and every trace fiber {a : F // ctx.traceValue (beta * a) = c} (beta in basis, c in baseConstants) has exact cardinality ctx.p ^ (ctx.k - 1). (2) Unified exact factorization for both deterministic splitters: shoupSplitLinearFactorsWith M D ctx p is unconditionally Nodup with only linear root factors of p; under shoupSplitterInput ctx p, candidate filtering collapses (shoupSplitLinearFactorsWith = shoupSplitCandidatesWith), the output bijects with {linearFactor a | eval a p = 0}, its monic product equals (monicNormalize p).toPoly, rootsFromLinearFactors p out has size p.natDegree, and every single-step shoupRefineFactorWith M D ctx beta p conserves the monic product. For SmoothSubgroup, for any generator of order q - 1, dividing schedule SmoothScheduleDivides schedule.toList (q - 1), and nonzero split squarefree p (p.val.size != 0, Nat.card {a : F // eval a p = 0} = p.natDegree), smoothLinearFactorsAlgorithmWith M D E q generator schedule p satisfies the same exact Nodup, root-set bijection, monic product, and zero-loss rootsFromLinearFactors size equality. (3) Universal non-dividing schedule_complete defect: over every finite field F with generator g of order q1 = q - 1 and any ell > 1 with not (ell | q1) and q1 % ell < q1 / ell, sch = #[ell, q1 / ell] satisfies schedule_complete (foldl (· / ·) q1 = 1) and smoothSplitterInput for p = linearFactor (g^ell) * linearFactor (g^(ell+1)), violates SmoothScheduleDivides, and makes smoothLinearFactorsAlgorithmWith silently return size 0 across all backends M, D, E. (4) Universal X * X duplicate-emission separation: over every finite field F, x2 = X * X satisfies smoothSplitterInput for every generator and schedule, yet smoothLinearFactorsAlgorithmWith returns size 2 with not Nodup, whereas shoupSplitLinearFactorsWith M D ctx x2 has size <= 1. (5) End-to-end production KoalaBear certification: for every nonzero p : CPolynomial KoalaBear.Field and arbitrary M', D', running koalaBearSmoothCyclicRootContext.splitLinearFactorsWith M' D' on r = finiteFieldRootProductWith M' D' koalaBearFiniteFieldContext p gives a Nodup factor array with (rootsFromLinearFactors p out).size = r.natDegree, certifies SmoothScheduleDivides KoalaBear.smoothRootSchedule (size 25) over fieldSize - 1, and proves (fieldSize - 1) % 3 = 1 (instantiating Defect (3) at ell = 3 on KoalaBear).",
+  "novelty": "Upstream CompPoly@afb9b136 (Shoup/Correctness.lean, SmoothSubgroup/Correctness.lean, FieldRoots/KoalaBear.lean) proves only elementwise soundness and completeness (that every root appears as some linear factor) for shoupSplitLinearFactorsWith and smoothLinearFactorsAlgorithmWith. It proves neither Nodup, nor exact monic polynomial product reconstruction, nor exact cardinality / zero-loss rootsFromLinearFactors recovery, nor candidate-filter collapse (shoupSplitLinearFactorsWith = shoupSplitCandidatesWith), nor single-step trace-refinement product conservation, nor SmallPrimeTraceContext baseConstants/basis Nodup and exact p^(k-1) trace-fiber equidistribution. Crucially, this theorem also exposes two universal contract defects in CompPoly's SmoothSubgroup specification: (a) SmoothCyclicRootContext.schedule_complete (iterated Nat floor division to 1) is strictly weaker than SmoothScheduleDivides and admits non-dividing schedules (including ell = 3 on production KoalaBear) that silently drop valid roots across all backends; (b) smoothSplitterInput omits squarefreeness, so X * X passes smoothSplitterInput over every finite field yet emits duplicate linearFactor 0 factors (breaking Nodup), contrasting sharply with Shoup's unconditional Nodup guarantee. Checked 2026-12-17 against all 2,938 verified bricks and all open verified-ethereum PRs: zero prior submissions touch CompPoly.Univariate.Roots.Shoup, CompPoly.Univariate.Roots.SmoothSubgroup, SmoothScheduleDivides, SmallPrimeTraceContext, or koalaBearSmoothCyclicRootContext.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Univariate/Roots/Shoup/Correctness.lean",
+      "relationship": "Upstream Shoup trace-splitting correctness proving elementwise soundness and completeness; upgraded here to unconditional Nodup, candidate-filter collapse, exact monic factorization, zero-loss rootsFromLinearFactors, single-step product conservation, and SmallPrimeTraceContext rigidity."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Univariate/Roots/SmoothSubgroup/Correctness.lean",
+      "relationship": "Upstream smooth multiplicative-subgroup splitter correctness proving elementwise soundness and completeness; upgraded here to exact Nodup, monic factorization, and zero-loss rootsFromLinearFactors under SmoothScheduleDivides, and separated from its two universal contract defects (schedule_complete root-dropping and X * X duplicate emission)."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Bivariate/GuruswamiSudan/Root/FieldRoots/KoalaBear.lean",
+      "relationship": "Upstream KoalaBear Guruswami-Sudan root backend wiring koalaBearFiniteFieldContext and koalaBearSmoothCyclicRootContext; certified here end-to-end for Nodup and exact zero-loss rootsFromLinearFactors recovery over arbitrary M', D' backends plus explicit ell = 3 instantiation of the schedule_complete defect."
+    }
+  ],
+  "research_direction": "Exact factorization, contract-defect analysis, and KoalaBear certification for CompPoly deterministic univariate root splitters (leanPCS).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Univariate/Roots/Shoup/Correctness.lean",
+        "title": "CompPoly Shoup Trace-Splitting Correctness",
+        "relationship": "Pinned upstream CompPoly@afb9b136 module defining SmallPrimeTraceContext, shoupRefineFactorWith, shoupSplitCandidatesWith, shoupSplitLinearFactorsWith, and shoupSplitterInput.",
+        "priority_evidence": "Pinned Policy v7 CompPoly commit afb9b136; upstream proves only elementwise soundness/completeness without Nodup, monic factorization, candidate collapse, trace-fiber cardinality, or zero-loss rootsFromLinearFactors.",
+        "authors": [
+          "Valerii Huhnin"
+        ]
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Univariate/Roots/SmoothSubgroup/Correctness.lean",
+        "title": "CompPoly Smooth Multiplicative-Subgroup Splitter Correctness",
+        "relationship": "Pinned upstream CompPoly@afb9b136 module defining SmoothScheduleDivides, smoothSplitterInput, SmoothCyclicRootContext, and smoothLinearFactorsAlgorithmWith.",
+        "priority_evidence": "Pinned Policy v7 CompPoly commit afb9b136; exact Nodup/monic factorization/zero-loss recovery and both universal contract defects (schedule_complete root-dropping and X * X duplication) are proved here.",
+        "authors": [
+          "Valerii Huhnin"
+        ]
+      },
+      {
+        "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Bivariate/GuruswamiSudan/Root/FieldRoots/KoalaBear.lean",
+        "title": "CompPoly KoalaBear Guruswami-Sudan Field-Root Backends",
+        "relationship": "Pinned upstream CompPoly@afb9b136 production KoalaBear root-finding backend.",
+        "priority_evidence": "Pinned Policy v7 CompPoly commit afb9b136; end-to-end Nodup, zero-loss rootsFromLinearFactors recovery over arbitrary M', D', SmoothScheduleDivides certification, and (fieldSize - 1) % 3 = 1 defect instantiation are proved here.",
+        "authors": [
+          "Valerii Huhnin"
+        ]
+      }
+    ],
+    "discovery_basis": "Checked all 2,938 verified bricks and open verified-ethereum PRs on 2026-12-17: zero matches for CompPoly.Univariate.Roots.Shoup, CompPoly.Univariate.Roots.SmoothSubgroup, SmallPrimeTraceContext, SmoothScheduleDivides, or koalaBearSmoothCyclicRootContext. Proved trace-fiber equidistribution and baseConstants/basis Nodup from F_p-linearity, unconditional Shoup pairwise coprimality and Nodup via witness-difference units (avoiding opaque Raw.powModWith), exact monic factorization and zero-loss rootsFromLinearFactors for both deterministic splitters, universal counterexample families exposing the schedule_complete and smoothSplitterInput contract defects, and end-to-end KoalaBear Guruswami-Sudan certification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-deterministic-root-splitters-frontier.json",
+    "reproduce": "Run pnp check research/submissions/leanpcs-deterministic-root-splitters-frontier.json --lean. Locally verified with Lean 4.36.0 (--trust=0 -DwarningAsError=true), Policy v7 audit_driver (0 self-defs, 32,597 B statement, statement_hash a7eb3f73b11af05b75daddaa258301180bbb8de34cc009f8dc112e36be4b360e, bundle_hash d660bf2a3fc557df503929e9e47e6b590b31f991240890a119988c00cbf5aa4d, axioms propext/Classical.choice/Quot.sound), IntakeProbe (35 CompPoly decls, fallen 0/5), and all 6 independent kernels (leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved SmallPrimeTraceContext structural rigidity and trace-fiber equidistribution, unconditional Shoup Nodup and candidate-filter collapse, exact monic polynomial factorization and zero-loss rootsFromLinearFactors for both Shoup and SmoothSubgroup deterministic root splitters, two universal SmoothSubgroup contract defects separating SmoothSubgroup from Shoup (non-dividing schedule_complete root-dropping and X * X duplicate emission), and end-to-end production KoalaBear Guruswami-Sudan certification; verified in Lean 4.36.0 across Policy v7 audit_driver, IntakeProbe, and all six independent proof checkers."
+  },
+  "limitations": "Covers CompPoly@afb9b136's deterministic finite-field univariate linear-factor splitters (Shoup trace splitting and SmoothSubgroup cyclic coset splitting) and canonical KoalaBear.Field root-product wiring. Does not analyze Las Vegas randomized Cantor-Zassenhaus splitters (covered separately), asymptotic operation counts of specific MulContext/ModContext backends, or native-word fast KoalaBear carriers beyond canonical KoalaBear.Field."
+}
