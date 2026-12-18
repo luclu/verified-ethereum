@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "counterexample",
+  "title": "Four ELF64 dynamic-loader security validation bypasses in Bridge.Elf.Binary.Elf64 (leanVM@1dc25498)",
+  "claim": "Proves four unfixed structural validation defects in NativeRustc.Binary.Elf64 (Bridge/Elf/Binary/Elf64.lean at leanVM@1dc254984ed1), each directly reachable from the top-level binary bridge validators verifyX64ElfBytes (Bridge/Elf/X64/BinaryBridge.lean:142-187) and verifyArmElfBytes (Bridge/Elf/Arm/BinaryBridge.lean:110-141) on valid ET_DYN EM_X86_64 binaries passing Elf64.parse, loadSegmentsDisjoint, and hasNonExecStack: (1) File.inRelro (lines 753-764) and File.resolveGotSlot (lines 875-880) omit the 64-bit upper bound p.pVaddr + p.pMemsz < 2^64 on PT_GNU_RELRO (present on PT_LOAD in loadSegmentsDisjoint:696), accepting a wrapping PT_GNU_RELRO (p_vaddr = 0x20001, p_memsz = 2^64 - 1) where 64-bit loader arithmetic computes start = end = 0x20000 and leaves the GOT slot writable; (2) File.relaTouches and File.noRelasInRange (lines 768-775) omit 64-bit wraparound checks r.offset + w <= 2^64 on dynamic relocations, returning noRelasInRange = true for verified RX code at [0x10120, 0x10130) despite an accepted R_X86_64_COPY relocation at r.offset = 2^64 - 0x100 with symbol size 0x11000 wrapping across the code range; (3) parseDynamic / readCStrBytes (lines 177-180, 360, 562-585) silently return [] when st_name >= DT_STRSZ instead of rejecting or failing closed, causing File.notExportedInDynsym (lines 779-781) to return true even though a defined .dynsym entry (shndx = 1, st_name = 1) resolves in the loaded PT_LOAD image at DT_STRTAB + 1 to the NUL-terminated symbol \"sphincs_verify\" under glibc/musl loaders that ignore DT_STRSZ; (4) File.lazyBindWords (lines 849-856) and File.resolveGotSlot (lines 881-883) compute DT_PLTGOT + 8 and DT_PLTGOT + 16 in unbounded Nat rather than mod 2^64, accepting a lazy-binding ET_DYN binary with DT_PLTGOT = 2^64 - 8 and a RELRO GOT slot at vaddr 8 where (DT_PLTGOT + 16) % 2^64 = 8 aliases GOT[2] onto the verified slot.",
+  "novelty": "First machine-checked counterexamples in the Wave 2 leanVM@1dc254984ed1 binary bridge (Bridge.Elf.Binary.Elf64). All four defects are distinct from prior leanVM ELF/bridge bugs (such as leanVM#1194 on duplicate wrapper copy checks) and demonstrate concrete 64-bit wraparound and DT_STRSZ mismatches between the Lean ELF64 security predicates and real 64-bit ELF dynamic loaders (glibc/musl) across all four runtime-loader defenses enforced by verifyX64ElfBytes and verifyArmElfBytes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Bridge/Elf/Binary/Elf64.lean",
+      "relationship": "Pinned upstream ELF64 parser and security validator audited here (lines 177-180, 349-370, 560-585, 696, 753-781, 849-885)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Bridge/Elf/X64/BinaryBridge.lean",
+      "relationship": "Top-level x86-64 ELF verifier verifyX64ElfBytes (lines 142-187) calling notExportedInDynsym (152), noRelasInRange (163, 173), and resolveGotSlot (184, 275, 551)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Bridge/Elf/Arm/BinaryBridge.lean",
+      "relationship": "Top-level AArch64 ELF verifier verifyArmElfBytes (lines 110-141) calling notExportedInDynsym (119), noRelasInRange (127, 135), and resolveGotSlot (472)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/1194",
+      "relationship": "Closest prior upstream bridge/wrapper issue; covers duplicate wrapper copy checks, distinct from the four Elf64.lean wraparound and DT_STRSZ validation defects proved here."
+    }
+  ],
+  "research_direction": "IV-D Spotlight: formal bug-hunting across leanVM@1dc254984ed1 Bridge ELF64 binary validation predicates.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Bridge/Elf/Binary/Elf64.lean",
+        "title": "leanVM Bridge.Elf.Binary.Elf64 at pinned commit 1dc254984ed1",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines Elf64.parse, File.inRelro, File.relaTouches, File.noRelasInRange, File.notExportedInDynsym, File.lazyBindWords, and File.resolveGotSlot.",
+        "priority_evidence": "Pinned commit 1dc254984ed1ec6e8256bced8fe210871df777e2 in verified-ethereum Wave 2 Policy v7."
+      }
+    ],
+    "discovery_basis": "Audited leanEthereum/leanVM@1dc254984ed1 formal/Bridge/Elf/Binary/Elf64.lean against 64-bit ELF dynamic-loader semantics and searched leanEthereum/leanVM PRs/issues and MuncleUscles/verified-ethereum open PRs for Elf64, inRelro, relaTouches, DT_STRSZ, lazyBindWords, notExportedInDynsym, and resolveGotSlot with zero prior matches."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-elf64-relro-rela-strsz-pltgot-defects.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-elf64-relro-rela-strsz-pltgot-defects.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-4-neon",
+      "harness": "antigravity"
+    },
+    "contributions": "Identified all four Elf64 validation bypasses, constructed minimal concrete ET_DYN EM_X86_64 ELF64 binary witnesses, and formalized and verified the combined zero-self-def existential bug theorem across all six independent Lean 4.36.0 proof checkers."
+  },
+  "limitations": "Each witness targets the shared NativeRustc.Binary.Elf64 validation layer directly invoked by verifyX64ElfBytes and verifyArmElfBytes using EM_X86_64 binaries; the same four missing bounds apply identically to EM_AARCH64 binaries. Proves the specification/loader validation gaps without patching upstream leanVM."
+}
