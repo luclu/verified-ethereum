@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "counterexample",
+  "title": "Four AArch64 ELF alignment and caller-scanner defects in Bridge.Elf.Arm.BinaryBridge (leanVM@1dc25498)",
+  "claim": "Proves four unfixed structural soundness and completeness defects in NativeRustcArm.BinaryBridge (Bridge/Elf/Arm/BinaryBridge.lean at leanVM@1dc254984ed1) via a five-conjunct existential counterexample theorem (ArmBinaryBridgeDefects.result) over valid 64 KiB page-aligned EM_AARCH64 ET_EXEC ELF64 binaries passing Elf64.parse, loadSegmentsDisjoint, and hasNonExecStack: (1) verifyArmElfBytes (lines 123-131) omits the AArch64 4-byte instruction alignment check vaddr % 4 == 0 (contrast verifyX64ElfBytes:159-160), returning verifyArmElf = .ok () for a function placed at unaligned vaddr = 0x100B1 (va % 4 != 0) where execution traps with a PC alignment fault and armFuncCopies returns []; (2a) armCallersOf (lines 451-473) extracts rn := w &&& 31 from ADRP without rejecting register 31, conflating ADRP XZR (discarded zero register) with LDR X0, [SP, #0x100] (stack pointer base, confirmed by DecodeArm.decodeArmWord) and falsely reporting [0x100E8] as a GOT caller of target 0x100F8; (2b) armCallersOf (line 464) extracts rt := l &&& 31 from LDR without rejecting register 31, falsely reporting ADRP X0, 0x20000; LDR XZR, [X0, #0x100]; BLR XZR (where LDR discards the GOT load and BLR XZR jumps to 0x0) as a caller [0x100E8] of 0x100F8; (3) armCallersOf (lines 460-461) uses List.find? to inspect only the first LDR sharing base register rn, missing a valid ADRP-CSE indirect call sequence ADRP X0, 0x20000; LDR X1, [X0, #0x100]; LDR X2, [X0, #0x108]; BLR X2 whose GOT slot 0x20108 resolves to 0x100F8 (returning armCallersOf = []); (4) armCallersOf (line 440) skips every executable PT_LOAD segment with seg.pVaddr % 4 != 0 (contradicting armFuncCopies:283-284, which aligns via pad := (4 - seg.pVaddr % 4) % 4), returning armCallersOf = [] on a verified binary with pVaddr = 0x100B1 containing a 4-byte-aligned BL 0x100B8 at va = 0x100B4 even though verifyArmElf = .ok () and armFuncCopies finds [0x100B4].",
+  "novelty": "First machine-checked counterexamples in NativeRustcArm.BinaryBridge (Bridge/Elf/Arm/BinaryBridge.lean) at leanVM@1dc254984ed1. Distinct from prior leanVM bridge issues (leanVM#1194 on duplicate wrapper copy checks and leanVM#1217) and disjoint from shared Elf64.lean dynamic-loader wraparound defects: all four failures reside specifically in the AArch64 ELF verifier and indirect/direct caller-scanning logic (verifyArmElfBytes and armCallersOf), with instruction semantics independently confirmed by NativeRustc.Binary.Arm.decodeArmWord and Kraken AArch64 AST constructors.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Bridge/Elf/Arm/BinaryBridge.lean",
+      "relationship": "Pinned upstream AArch64 ELF verifier and caller scanner audited here: verifyArmElfBytes (lines 110-141), armFuncCopies (lines 280-292), and armCallersOf (lines 435-474)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Bridge/Elf/X64/BinaryBridge.lean",
+      "relationship": "Sibling x86-64 verifier verifyX64ElfBytes (lines 159-160), which enforces vaddr % functionAlign == 0, contrasting with the missing 4-byte alignment check in verifyArmElfBytes."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Bridge/Elf/Binary/DecodeArm.lean",
+      "relationship": "Provides NativeRustc.Binary.Arm.decodeArmWord used in the theorem statement to confirm exact architectural semantics (XZR vs SP, LDR XZR, BLR XZR, ADRP-CSE, and aligned BL) of every witness instruction."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/1194",
+      "relationship": "Closest prior upstream binary-bridge issue (duplicate wrapper copy checks); distinct from the AArch64 alignment and armCallersOf defects proved here."
+    }
+  ],
+  "research_direction": "IV-D Spotlight: formal bug-hunting across leanVM@1dc254984ed1 Bridge AArch64 linked-ELF verification and caller-scanning logic.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/1dc254984ed1ec6e8256bced8fe210871df777e2/formal/Bridge/Elf/Arm/BinaryBridge.lean",
+        "title": "leanVM Bridge.Elf.Arm.BinaryBridge at pinned commit 1dc254984ed1",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Defines verifyArmElf, verifyArmElfBytes, armFuncCopies, and armCallersOf.",
+        "priority_evidence": "Pinned commit 1dc254984ed1ec6e8256bced8fe210871df777e2 in verified-ethereum Wave 2 Policy v7."
+      }
+    ],
+    "discovery_basis": "Audited leanEthereum/leanVM@1dc254984ed1 formal/Bridge/Elf/Arm/BinaryBridge.lean against AArch64 ISA encoding rules (register 31 XZR/SP semantics, 4-byte PC alignment, LLVM ADRP CSE) and internal consistency with armFuncCopies and verifyX64ElfBytes, and verified zero collisions across leanEthereum/leanVM issues/PRs/commits and MuncleUscles/verified-ethereum PRs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-arm-binarybridge-align-caller-defects.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-arm-binarybridge-align-caller-defects.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-4-neon",
+      "harness": "antigravity"
+    },
+    "contributions": "Identified all four AArch64 BinaryBridge defects, constructed minimal 64 KiB page-aligned EM_AARCH64 ET_EXEC binary witnesses, and formalized and verified the combined zero-self-def existential bug theorem across all six independent Lean 4.36.0 proof checkers."
+  },
+  "limitations": "Demonstrates all four alignment and caller-scanner defects on concrete EM_AARCH64 ET_EXEC binaries using NativeRustcArm.BinaryBridge and DecodeArm.decodeArmWord without patching upstream leanVM."
+}
